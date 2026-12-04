@@ -492,7 +492,7 @@ function gesperrt(titel, text){
 }
 function zugang(){
   const mail = esc(S.email || MAIL_BSP);
-  if (S.konto === 'angelegt') return `<section class="k-karte" id="zugang" tabindex="-1" aria-labelledby="t-zugang"><h2 id="t-zugang">Ihr Konto ist angelegt</h2><p>Bitte bestätigen Sie es noch über den Link in unserer E-Mail. Bestellen können Sie schon jetzt.</p></section>`;
+  if (S.konto === 'angelegt') return `<section class="k-karte" id="zugang" tabindex="-1" aria-labelledby="t-zugang"><h2 id="t-zugang">Ihr Konto wurde angelegt</h2><p>Eine E-Mail zur Bestätigung Ihrer Registrierung wurde an Ihre E-Mail-Adresse gesendet. Um Ihre Bestellung abzuschließen, ${S.weg === 1 ? 'klicken Sie bitte noch auf „Zahlungspflichtig bestellen“' : 'geben Sie bitte unten Ihre Daten ein und klicken Sie dann auf „Zahlungspflichtig bestellen“'}.</p></section>`;
   if (S.konto === 'bestaetigt') return `<section class="k-karte ok-kopf" id="zugang" tabindex="-1" aria-labelledby="t-zugang"><h2 id="t-zugang">${icoOk}Ihr Konto ist bestätigt</h2><div class="k-angemeldet"><span>Angemeldet als <strong>${mail}</strong></span></div></section>`;
   if (S.konto === 'angemeldet') return `<section class="k-karte" id="zugang" tabindex="-1" aria-labelledby="t-zugang"><h2 id="t-zugang">Sie sind angemeldet</h2><div class="k-angemeldet"><span>Angemeldet als <strong>${mail}</strong></span></div></section>`;
   const text = S.weg === 1
