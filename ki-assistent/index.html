@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeyStudium KI-Assistent – Prototyp</title>
+<meta name="robots" content="noindex,nofollow">
+<style>html,body{margin:0;height:100%;background:#fff}iframe{display:block;border:0;width:100%;height:100vh;height:100dvh}</style>
+</head>
+<body>
+<iframe id="f" title="HeyStudium KI-Assistent"></iframe>
+<script>{const f=document.getElementById('f'),mq=matchMedia('(max-width: 760px)');let cur='';const set=()=>{const u=mq.matches?'mobil.html':'desktop.html';if(u!==cur){cur=u;f.src=u;}};set();mq.addEventListener('change',set);}</script>
+</body>
+</html>
