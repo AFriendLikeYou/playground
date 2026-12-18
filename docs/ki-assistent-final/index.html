@@ -240,6 +240,29 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .disclaimer{margin:0;text-align:center;font-size:12px;line-height:18px;color:var(--text-500)}
 .disclaimer a{color:inherit}
 
+/* Simulierte iOS-Tastatur (wie Figma-Komponente „Keyboard“) */
+.kb-wrap{flex:none;height:0;overflow:hidden;transition:height .38s var(--ease-smooth)}
+.kb-wrap.open{height:var(--kbh,316px)}
+.kb{background:#d1d3d9;padding:0 3px max(8px,env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .38s var(--ease-smooth);font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.kb-wrap.open .kb{transform:none}
+.kb-sugg{display:flex;height:40px;align-items:center}
+.kb-sugg button{flex:1;height:100%;font-size:16px;color:#111;position:relative}
+.kb-sugg button+button::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:1px;background:rgba(0,0,0,.15)}
+.kb-row{display:flex;gap:6px;justify-content:center;margin-top:11px;padding:0 3px}
+.kb-row:first-of-type{margin-top:0}
+.key{flex:1;height:42px;border-radius:8px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:22px;line-height:42px;color:#111;display:grid;place-items:center;transition:background-color .08s,transform .08s}
+.key.fn{background:#abb0bc;font-size:16px}
+.key:active,.key.down{background:#abb0bc}
+.key.fn:active,.key.fn.down{background:#fff}
+.key.letter:active{transform:scale(1.06) translateY(-2px)}
+.key.wide{flex:none;width:44px}
+.key.space{flex:5}
+.key.ret{flex:none;width:88px;font-size:16px}
+.key.ret.go{background:var(--primary-500);color:#fff}
+.key.n123{flex:none;width:88px;font-size:16px}
+.kb-bottom{display:flex;justify-content:space-between;padding:6px 24px 0;height:40px;color:#50555c}
+.kb-home{width:134px;height:5px;border-radius:3px;background:#111;margin:6px auto 0}
+.screen.kb-open .navigation{padding-bottom:12px}
 /* Info-Sheet */
 .phone.sheet-open .view *{animation-play-state:paused!important}
 .scrim{position:absolute;inset:0;background:rgba(17,16,25,.4);z-index:20;animation:fade .2s ease-out both}
@@ -308,7 +331,7 @@ const Q = [
      ['Berufsausbildung mit Studiengangsberechtigung','einer Berufsausbildung','Berufsausbildung'],
      ['Ausländischer Abschluss (z. B. Matura)','einem ausländischen Abschluss','ausländischer Abschluss'],
      ['Hochschulabschluss (z. B. Bachelor)','einem Hochschulabschluss','Hochschulabschluss'],
-     ['Sonstiger Abschluss',null,null,{q:'Welchen Abschluss hast du?',ph:'z. B. Meisterbrief'}]
+     ['Sonstiger Abschluss',null,null,{q:'Welchen Abschluss hast du?',ph:'z. B. Meisterbrief',sugg:['„Meisterbrief“','Meister','Meisterin']}]
    ]},
   {id:'target', q:'Welchen Abschluss strebst du an?', hint:'Mehrere Antworten möglich.', multi:true, required:true,
    info:['Welcher Abschluss passt?','Der Bachelor ist der erste Hochschulabschluss, der Master baut darauf auf. Staatsexamen gibt es zum Beispiel in Medizin, Jura und Lehramt. Du kannst mehrere wählen.'],
@@ -316,8 +339,8 @@ const Q = [
   {id:'orientation', q:'Wo stehst du im Studienorientierungsprozess?', required:true,
    info:['Warum fragen wir das?','So wissen wir, wie konkret wir werden können: Mit einer Idee zeigen wir dir passende Studiengänge, ohne Idee helfen wir dir erst beim Sortieren.'],
    options:[
-     ['Ich habe schon eine konkrete Idee',null,null,{q:'Beschreibe deine Ideen kurz.',ph:'z. B. was mit Medien oder Menschen'}],
-     ['Ich habe grobe Ideen, aber bin unsicher',null,null,{q:'Welche Ideen hast du schon?',ph:'z. B. Technik oder Sprachen'}],
+     ['Ich habe schon eine konkrete Idee',null,null,{q:'Beschreibe deine Ideen kurz.',ph:'z. B. was mit Medien oder Menschen',sugg:['Medien','Menschen','Mediendesign']}],
+     ['Ich habe grobe Ideen, aber bin unsicher',null,null,{q:'Welche Ideen hast du schon?',ph:'z. B. Technik oder Sprachen',sugg:['Technik','Sprachen','Tiere']}],
      ['Ich bin noch ganz am Anfang','noch ganz am Anfang','ganz am Anfang']
    ]},
   {id:'start', q:'Wann möchtest du mit dem Studium starten?', hint:'Optional. Du kannst auch einfach weitergehen.',
@@ -526,13 +549,14 @@ function renderFree(i, from){
         ${optionHTML(o, k, true, false).replace('class="opt"','class="opt" data-act="change" aria-label="'+esc(o[0])+', Antwort ändern"')}
         <div class="question"><h1 class="qtext" id="ft${i}">${esc(f.q)}</h1></div>
         <div class="field" id="field">
-          <textarea id="ta" rows="1" enterkeyhint="next" aria-labelledby="ft${i}" aria-describedby="hlp" placeholder="${esc(f.ph)}" autocomplete="off">${esc(val)}</textarea>
+          <textarea id="ta" rows="1" enterkeyhint="done" ${TOUCH ? 'inputmode="none"' : ''} aria-labelledby="ft${i}" aria-describedby="hlp" placeholder="${esc(f.ph)}" autocomplete="off">${esc(val)}</textarea>
           <div class="line"><span class="track"></span><span class="active"></span></div>
           <div class="helper" id="hlp" aria-live="polite"><span class="ht">Höchstens ${MAX} Zeichen</span><span class="ct">${val.length} / ${MAX}</span></div>
         </div>
       </div>
     </div>
-    <div class="navigation"><button class="btn btn-primary" data-act="next">${'Weiter'} ${I.arrow}</button></div>`, from ? {cls:'morph'} : {});
+    <div class="navigation"><button class="btn btn-primary" data-act="next">${'Weiter'} ${I.arrow}</button></div>
+    <div class="kb-wrap" aria-hidden="true">${keyboardHTML(f.sugg || [])}</div>`, from ? {cls:'morph'} : {});
   animateSegs(el);
   if (from){
     const card = el.querySelector('[data-act=change]'), to = card.getBoundingClientRect();
@@ -554,9 +578,15 @@ function renderFree(i, from){
     btn.innerHTML = valid() ? `Weiter ${I.arrow}` : (err ? 'Bitte kürzer fassen' : 'Gib eine Antwort ein');
   };
   ta.addEventListener('input', update);
-  ta.addEventListener('focus', () => { field.classList.add('focus'); field.classList.remove('blur-out'); if (TOUCH) nav.hidden = true; });
-  ta.addEventListener('blur', () => { field.classList.remove('focus'); field.classList.add('blur-out'); nav.hidden = false; });
-  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); if (valid()) next2(); } });
+  const kbw = el.querySelector('.kb-wrap');
+  const kbOpen = on => { kbw.classList.toggle('open', on); el.classList.toggle('kb-open', on); };
+  ta.addEventListener('focus', () => { field.classList.add('focus'); field.classList.remove('blur-out'); kbOpen(true); });
+  ta.addEventListener('blur', () => { field.classList.remove('focus'); field.classList.add('blur-out'); kbOpen(false); });
+  // Enter / „Fertig“ schließt nur die Tastatur – weiter geht es bewusst über den Knopf
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); ta.blur(); } });
+  bindKeyboard(kbw, ta, () => ta.blur(), valid);
+  ta.addEventListener('input', () => kbw.querySelector('.ret').classList.toggle('go', ta.value.trim().length > 0));
+  el.querySelector('.content').addEventListener('pointerdown', e => { if (!e.target.closest('textarea,.opt,.back')) setTimeout(() => ta.blur(), 0); });
   const next2 = () => { ta.blur(); i < Q.length - 1 ? go(`q${i+1}`) : go('chat'); };
   btn.onclick = next2;
   const backToQ = () => { S.flipBack = {i, k, rect: el.querySelector('[data-act=change]').getBoundingClientRect()}; el.querySelector('[data-act=change]').style.visibility = 'hidden'; S.step = `q${i}`; renderQuestion(i, true); };
@@ -565,6 +595,45 @@ function renderFree(i, from){
   update();
   ta.focus({preventScroll:true});
   ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+
+/* ---------- Simulierte Tastatur ---------- */
+function keyboardHTML(sugg){
+  const row = keys => keys.split('').map(c => `<button class="key letter" data-k="${c}" tabindex="-1">${c}</button>`).join('');
+  return `<div class="kb">
+    <div class="kb-sugg">${sugg.map(w => `<button data-sugg="${esc(w.replace(/[„“]/g,''))}" tabindex="-1">${esc(w)}</button>`).join('')}</div>
+    <div class="kb-row">${row('qwertzuiopü')}</div>
+    <div class="kb-row">${row('asdfghjklöä')}</div>
+    <div class="kb-row"><button class="key fn wide" data-k="shift" tabindex="-1" aria-label="Umschalt"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 3 3 10h4v6h6v-6h4z"/></svg></button><span style="width:6px"></span>${row('yxcvbnm')}<span style="width:6px"></span><button class="key fn wide" data-k="del" tabindex="-1" aria-label="Löschen"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M7 2h13v14H7L1 9z"/><path d="m11 6 6 6m0-6-6 6" stroke-linecap="round"/></svg></button></div>
+    <div class="kb-row"><button class="key fn n123" tabindex="-1">123</button><button class="key space" data-k=" " tabindex="-1">Leerzeichen</button><button class="key fn ret" data-k="ret" tabindex="-1">Fertig</button></div>
+    <div class="kb-bottom"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div>
+    <div class="kb-home"></div>
+  </div>`;
+}
+function bindKeyboard(wrap, ta, onDone){
+  let shift = !ta.value;
+  const letters = wrap.querySelectorAll('.key.letter');
+  const paint = () => letters.forEach(k => k.textContent = shift ? k.dataset.k.toUpperCase() : k.dataset.k);
+  paint();
+  const insert = txt => { const a = ta.selectionStart, b = ta.selectionEnd; ta.setRangeText(txt, a, b, 'end'); ta.dispatchEvent(new Event('input', {bubbles:true})); };
+  wrap.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  wrap.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    haptic(4);
+    if (b.dataset.sugg){
+      const v = ta.value, m = /(\S*)$/.exec(v.slice(0, ta.selectionStart));
+      ta.setSelectionRange(ta.selectionStart - m[1].length, ta.selectionStart);
+      insert(b.dataset.sugg + ' '); shift = false; return paint();
+    }
+    const k = b.dataset.k;
+    if (k === 'shift'){ shift = !shift; return paint(); }
+    if (k === 'del'){ const a = ta.selectionStart; if (a === ta.selectionEnd && a > 0) ta.setSelectionRange(a - 1, a); insert(''); shift = !ta.value; return paint(); }
+    if (k === 'ret') return onDone();
+    if (k === ' '){ insert(' '); return; }
+    if (k){ insert(shift ? k.toUpperCase() : k); if (shift){ shift = false; paint(); } }
+  });
+  const kb = wrap.querySelector('.kb');
+  requestAnimationFrame(() => wrap.style.setProperty('--kbh', kb.scrollHeight + 'px'));
 }
 
 /* ---------- Info-Sheet ---------- */
