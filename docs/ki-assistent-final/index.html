@@ -335,7 +335,7 @@ const Q = [
    ]},
   {id:'target', q:'Welchen Abschluss strebst du an?', hint:'Mehrere Antworten möglich.', multi:true, required:true,
    info:['Welcher Abschluss passt?','Der Bachelor ist der erste Hochschulabschluss, der Master baut darauf auf. Staatsexamen gibt es zum Beispiel in Medizin, Jura und Lehramt. Du kannst mehrere wählen.'],
-   options:[['Bachelor'],['Diplom'],['Staatsexamen'],['Magister'],['Master'],['Promotion / Doktorgrad','Promotion'],['Sonstiger Abschluss','ein anderer Abschluss'],['Ich bin mir noch nicht sicher',null,null,null,true]]},
+   options:[['Bachelor'],['Diplom'],['Staatsexamen'],['Magister'],['Master'],['Promotion / Doktorgrad','Promotion'],['Sonstiger Abschluss','ein anderer Abschluss',null,{q:'Welchen Abschluss strebst du an?',ph:'z. B. Meister oder Fachwirt',sugg:['Meister','Fachwirt','Fachwirtin']}],['Ich bin mir noch nicht sicher',null,null,null,true]]},
   {id:'orientation', q:'Wo stehst du im Studienorientierungsprozess?', required:true,
    info:['Warum fragen wir das?','So wissen wir, wie konkret wir werden können: Mit einer Idee zeigen wir dir passende Studiengänge, ohne Idee helfen wir dir erst beim Sortieren.'],
    options:[
@@ -504,9 +504,9 @@ function renderQuestion(i, morphBack){
   const bindNav = () => { const b = nav.querySelector('[data-act=next]'); if (b) b.onclick = () => next(i); };
   el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     const k = +b.dataset.k, cur = S.sel[i];
-    if (!q.multi && q.options[k][3]){
-      S.sel[i] = [k]; b.setAttribute('aria-pressed','true');
-      el.querySelectorAll('.opt').forEach(o => { if (o !== b) o.setAttribute('aria-pressed','false'); });
+    if (q.options[k][3] && !(q.multi && cur.includes(k))){
+      S.sel[i] = q.multi ? cur.filter(x=>!q.options[x][4]).concat(k) : [k]; b.setAttribute('aria-pressed','true');
+      el.querySelectorAll('.opt').forEach(o => { if (o !== b) o.setAttribute('aria-pressed', S.sel[i].includes(+o.dataset.k)); });
       const from = b.getBoundingClientRect(); b.style.visibility = 'hidden';
       haptic(10); S.step = `q${i}f`; return renderFree(i, from);
     }
@@ -526,21 +526,20 @@ function renderQuestion(i, morphBack){
   el.querySelector('[data-act=back]').onclick = () => i === 0 ? go('welcome', true) : go(prevStep(i), true);
   el.querySelector('[data-act=info]').onclick = e => openInfo(q, e.currentTarget);
 }
+const freeK = i => S.sel[i].find(k => Q[i].options[k][3]);
 function prevStep(i){
-  const p = Q[i-1], k = S.sel[i-1][0];
-  return (k !== undefined && p.options[k][3]) ? `q${i-1}f` : `q${i-1}`;
+  return freeK(i-1) !== undefined ? `q${i-1}f` : `q${i-1}`;
 }
 function next(i){
   if (i === Q.length - 1){ const nb = document.querySelector('.screen:last-child .navigation .btn'); if (nb) burstFrom(nb, 22, {stars:true, dist:90, size:8, dur:1000, gravity:30}); haptic(20); }
-  const k = S.sel[i][0];
-  if (!Q[i].multi && k !== undefined && Q[i].options[k][3]) return go(`q${i}f`);
+  if (freeK(i) !== undefined) return go(`q${i}f`);
   if (i < Q.length - 1) return go(`q${i+1}`);
   go('chat');
 }
 
 /* ---------- 01b / 03b Freitext ---------- */
 function renderFree(i, from){
-  const q = Q[i], k = S.sel[i][0], o = q.options[k], f = o[3];
+  const q = Q[i], k = freeK(i), o = q.options[k], f = o[3];
   const val = S.text[i] || '';
   const el = show(`
     <div class="content">
@@ -669,7 +668,7 @@ function answers(){
   if (t.length){
     if (t[0][4]) out.push({clause:['beim Abschluss bin ich ', 'noch unsicher'], step:'Ziel: noch offen'});
     else {
-      const names = t.map(o => o[1] || o[0]);
+      const names = t.map(o => (o[3] && (S.text[1]||'').trim()) || o[1] || o[0]);
       const parts = ['infrage kommt '];
       names.forEach((n, j) => { if (j) parts.push(j === names.length - 1 ? ' oder ' : ', '); parts.push({b:n}); });
       out.push({clause:parts, raw:true, step:'Ziel: ' + names.join(', ')});
