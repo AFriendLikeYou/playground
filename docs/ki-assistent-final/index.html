@@ -153,14 +153,20 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .welcome .content{padding:24px 16px 0;justify-content:space-between}
 .welcome .column{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 .hero-star{position:relative;width:64px;height:64px;margin-bottom:8px;cursor:pointer;animation:starIn .7s cubic-bezier(.34,1.56,.64,1) both}
-.hero-star .body{transform-origin:50% 85%;animation:starPlay 4.2s cubic-bezier(.45,0,.2,1) .9s infinite}
-.hero-star .rot{transform-origin:50% 50%;animation:starSpin 4.2s cubic-bezier(.45,0,.2,1) .9s infinite}
-.hero-star .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--primary-600);opacity:0;animation:sparkPop 4.2s ease-out .9s infinite}
+/* Ruhe-Bewegung: drei weiche, ungleich lange Schleifen überlagert → wirkt nie mechanisch */
+.hero-star .body{transform-origin:50% 60%;animation:starFloat 3.6s cubic-bezier(.37,0,.63,1) .7s infinite alternate}
+.hero-star .rot{transform-origin:50% 50%;animation:starSway 5.2s cubic-bezier(.37,0,.63,1) .7s infinite alternate}
+.hero-star .spin{display:block;transform-origin:50% 50%;animation:starTurn 9s cubic-bezier(.65,0,.35,1) 2s infinite}
+@keyframes starFloat{from{transform:translateY(2px) scale(.985)}to{transform:translateY(-5px) scale(1.025)}}
+@keyframes starSway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes starTurn{0%,72%{transform:rotate(0) scale(1)}86%{transform:rotate(100deg) scale(1.06)}92%,100%{transform:rotate(90deg) scale(1)}}
+.hero-star .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--primary-600);opacity:0;animation:sparkPop 9s ease-out 2s infinite}
 .hero-star .s1{left:52px;top:4px}.hero-star .s2{left:2px;top:14px;width:4px;height:4px;animation-delay:1s}.hero-star .s3{left:56px;top:44px;width:4px;height:4px;animation-delay:1.06s}
 .hero-star.joy .body{animation:starJoy .9s cubic-bezier(.34,1.56,.64,1) 1}
 .hero-star.joy .rot{animation:starSpinJoy .9s cubic-bezier(.34,1.56,.64,1) 1}
+.hero-star.joy .spin,.hero-star.party .spin{animation:none}
 .hero-star.joy .spark{animation:sparkPop 1s ease-out 1}
-.hero-star{transition:translate .6s var(--ease-smooth)}
+.hero-star{transition:translate .9s var(--ease-smooth)}
 .hero-star.party .body{animation:starParty 1.1s cubic-bezier(.34,1.56,.64,1) 1}
 .hero-star.party .rot{animation:starSpinParty 1.1s cubic-bezier(.45,0,.2,1) 1}
 @keyframes starParty{0%{transform:scale(1)}12%{transform:scale(1.25,.75)}35%{transform:translateY(-34px) scale(.85,1.2)}60%{transform:translateY(-30px) scale(1.15)}82%{transform:translateY(0) scale(1.18,.82)}100%{transform:scale(1)}}
@@ -177,7 +183,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
   88%{transform:translateY(0) scale(1.03,.97)}
   94%,100%{transform:translateY(0) scale(1,1)}}
 @keyframes starSpin{0%,54%{transform:rotate(0)}74%,100%{transform:rotate(90deg)}}
-@keyframes sparkPop{0%,58%{opacity:0;transform:scale(0)}64%{opacity:1;transform:scale(1.4) translate(2px,-2px)}80%{opacity:0;transform:scale(.4) translate(6px,-8px)}100%{opacity:0}}
+@keyframes sparkPop{0%,80%{opacity:0;transform:scale(0)}86%{opacity:.9;transform:scale(1.2) translate(2px,-3px)}96%{opacity:0;transform:scale(.4) translate(6px,-10px)}100%{opacity:0}}
 @keyframes starJoy{0%{transform:scale(1)}15%{transform:scale(1.2,.8)}40%{transform:translateY(-14px) scale(.9,1.12)}65%{transform:translateY(0) scale(1.1,.9)}82%{transform:scale(.97,1.03)}100%{transform:scale(1)}}
 @keyframes starSpinJoy{from{transform:rotate(0)}to{transform:rotate(180deg)}}
 .title{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -401,7 +407,7 @@ function renderWelcome(){
   const el = show(`
     <div class="content welcome-c" style="padding:24px 16px 0;justify-content:space-between">
       <div class="column" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
-        <div class="hero-star" role="img" aria-label="KI-Stern"><div class="body"><div class="rot">${I.star(64)}</div></div><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>
+        <div class="hero-star" role="img" aria-label="KI-Stern"><div class="body"><div class="rot"><span class="spin">${I.star(64)}</span></div></div><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>
         <h1 class="title" style="margin:0"><span class="brand">HeyStudium</span><span class="highlight">KI‑Assistent <span class="beta">Beta</span></span></h1>
         <p class="lead">Du erzählst, was dich interessiert.<br>Wir zeigen dir, was dazu passt.</p>
       </div>
