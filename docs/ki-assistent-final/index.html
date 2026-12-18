@@ -517,7 +517,7 @@ function renderQuestion(i, morphBack){
     } else S.sel[i] = cur.includes(k) ? [] : [k];
     el.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', S.sel[i].includes(+o.dataset.k)));
     haptic(S.sel[i].includes(k) ? 10 : 6);
-    b.classList.remove('bump'); void b.offsetWidth; if (S.sel[i].includes(k)){ b.classList.add('bump'); const m = b.querySelector('.mark'); setTimeout(() => burstFrom(m, 6, {dist:20, size:4, dur:480}), 120); }
+    b.classList.remove('bump'); void b.offsetWidth; if (S.sel[i].includes(k)){ b.classList.add('bump'); }
     const before = nav.textContent.trim();
     nav.innerHTML = navButton(q, i); bindNav();
     const nb = nav.querySelector('.btn'); if (nb && nav.textContent.trim().replace(/\d/g,'') !== before.replace(/\d/g,'')) nb.classList.add('swap');
