@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>HeyStudium KI-Assistent – Onboarding (final)</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{
+  --text-900:#111019;--text-700:#3b394e;--text-500:#6e6981;--text-300:#a29eab;
+  --border-50:#eae9ec;--border-100:#dad8de;--surface:#ffffff;--surface-muted:#f7f7f8;
+  --brand-50:#eeedf8;--primary-500:#8578e6;--primary-600:#776add;--primary-700:#6557d1;--error-500:#d9342b;
+  --ring:0 0 0 1px rgba(17,16,25,.08),0 1px 2px rgba(17,16,25,.06),0 4px 12px rgba(17,16,25,.04);
+  --ring-hover:0 0 0 1px rgba(17,16,25,.12),0 2px 4px rgba(17,16,25,.08),0 6px 16px rgba(17,16,25,.06);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --font:'Tablet Gothic',system-ui,sans-serif;--font-brand:'ABC Ginto Nord','Tablet Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:400 16px/1.5 var(--font);color:var(--text-900);background:#f3f2f8;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--primary-600);outline-offset:2px}
+
+/* Bühne: auf dem Handy Vollbild, auf großen Bildschirmen ein Gerät in der Mitte */
+.stage{min-height:100%;display:grid;place-items:center;padding:24px}
+.phone{position:relative;width:393px;height:min(852px,calc(100dvh - 48px));border-radius:44px;overflow:hidden;background:#fff;
+  box-shadow:0 0 0 10px #fff,0 0 0 11px rgba(17,16,25,.08),0 30px 80px rgba(40,30,110,.18);display:flex;flex-direction:column;isolation:isolate}
+.hint-out{position:fixed;left:24px;bottom:20px;font-size:14px;color:var(--text-500);max-width:260px}
+.hint-out button{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:520px){
+  body{background:#fff}
+  .stage{padding:0;display:block;height:100%}
+  .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
+  .hint-out{display:none}
+}
+#bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px;padding-top:max(16px,env(safe-area-inset-top));flex:none}
+.logo{display:block;height:32px}
+.header-actions{display:flex;gap:12px;align-items:center}
+.ki-btn{display:block;transition:opacity .25s var(--ease-out),transform .25s var(--ease-out)}
+.ki-btn[hidden]{display:block;opacity:0;transform:scale(.9);pointer-events:none}
+.menu-btn{width:32px;height:32px;border-radius:8px;background:var(--primary-500);display:grid;place-items:center}
+
+/* Screens */
+.view{position:relative;flex:1;min-height:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column}
+.screen.enter{animation:enter .25s var(--ease-out) both}
+.screen.enter.back{animation-name:enterBack}
+.screen.leave{animation:leave .15s ease-out both;pointer-events:none}
+@keyframes enter{from{opacity:0;transform:translateX(12px)}}
+@keyframes enterBack{from{opacity:0;transform:translateX(-12px)}}
+@keyframes leave{to{opacity:0}}
+.content{flex:1;min-height:0;overflow:auto;padding:8px 16px 0;display:flex;flex-direction:column;gap:16px;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+.navigation{flex:none;padding:16px 16px max(24px,env(safe-area-inset-bottom))}
+.navigation[hidden]{display:none}
+
+/* Fortschritt */
+.topnav{display:flex;align-items:center;gap:12px;height:40px;flex:none}
+.back{width:24px;height:40px;display:grid;place-items:center;border-radius:999px;margin-left:-4px;width:32px}
+.segs{flex:1;display:flex;gap:4px}
+.seg{flex:1;height:4px;border-radius:2px;background:var(--brand-50);overflow:hidden}
+.seg i{display:block;height:100%;width:0;background:var(--text-700);border-radius:2px;transition:width .4s var(--ease-out)}
+.topnav .done{font-size:14px;color:var(--text-500)}
+
+/* Frage */
+.body{display:flex;flex-direction:column;gap:24px}
+.question{display:flex;flex-direction:column;gap:4px}
+.qtext{margin:0;font-weight:400;font-size:20px;line-height:30px;color:var(--text-900);text-wrap:pretty}
+.nowrap{white-space:nowrap}
+.info{display:inline-grid;place-items:center;width:28px;height:28px;margin:-6px -6px -6px 0;vertical-align:middle;border-radius:999px;color:var(--text-500);transition:color .15s}
+.info:hover{color:var(--text-700)}
+.info svg{width:16px;height:16px}
+.qhint{margin:0;font-size:14px;line-height:21px;color:var(--text-500)}
+
+/* Antwortkarten: Schatten, gewählt nur Rand */
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;width:100%;min-height:48px;padding:6px 8px 6px 16px;border-radius:12px;background:var(--surface);box-shadow:var(--ring);text-align:left;
+  transition:box-shadow .15s ease-out,transform .15s ease-out}
+.opt:hover{box-shadow:var(--ring-hover)}
+.opt:active{transform:scale(.985)}
+.opt[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--primary-600)}
+.opt .lbl{flex:1;padding:6px 12px 6px 0;font-size:16px;line-height:24px}
+.opt .ic{display:flex;align-items:center}
+.opt .ic>span{width:36px;height:36px;display:grid;place-items:center}
+.opt .mark{transform:scale(.4);opacity:0;transition:transform .2s var(--ease-out),opacity .15s;width:0;overflow:hidden}
+.opt[aria-pressed="true"] .mark{transform:scale(1);opacity:1;width:36px}
+
+/* Knöpfe (ohne Schatten) */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;padding:0 18px 0 20px;border-radius:12px;font-weight:700;font-size:16px;line-height:24px;transition:background-color .15s,color .15s,transform .15s ease-out}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn-primary{background:var(--primary-500);color:#fff}
+.btn-primary:hover{background:var(--primary-600)}
+.btn-secondary{background:#fff;color:var(--text-700);box-shadow:inset 0 0 0 1px var(--border-50)}
+.btn-secondary:hover{background:var(--surface-muted)}
+.btn:disabled{background:rgba(255,255,255,.7);color:var(--text-300);box-shadow:inset 0 0 0 1px var(--border-50);cursor:default}
+.count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;line-height:20px;letter-spacing:.02em}
+.arrow{width:16px;height:16px}
+
+/* Freitextfeld: Linie + Caret */
+.field{display:flex;flex-direction:column;gap:8px}
+.field textarea{display:block;width:100%;border:0;outline:0;background:transparent;resize:none;padding:8px 0;font-size:20px;line-height:30px;color:var(--text-900);caret-color:var(--primary-600);height:46px;overflow:hidden}
+.field textarea::placeholder{color:var(--text-300)}
+.line{position:relative;height:2px}
+.line .track{position:absolute;left:0;right:0;top:0;height:1px;background:var(--border-100)}
+.line .active{position:absolute;left:0;right:0;top:0;height:2px;border-radius:1px;background:var(--primary-600);transform:scaleX(0);transition:transform .2s var(--ease-out),background-color .15s}
+.field.focus .line .active{transform:scaleX(1)}
+.field.blur-out .line .active{transition-duration:.15s}
+.field.error .line .active{background:var(--error-500);transform:scaleX(1)}
+.helper{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:18px;color:var(--text-500)}
+.field.error .helper{color:var(--error-500)}
+
+/* Willkommen */
+.welcome .content{padding:24px 16px 0;justify-content:space-between}
+.welcome .column{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.hero-star{width:64px;height:64px;margin-bottom:8px;animation:starIn .6s var(--ease-out) both,breathe 4s ease-in-out .6s infinite}
+@keyframes starIn{from{opacity:0;transform:scale(.6) rotate(-30deg)}}
+@keyframes breathe{50%{transform:scale(1.04) rotate(6deg)}}
+.title{display:flex;flex-direction:column;align-items:center;gap:6px}
+.brand{font:700 32px/1.2 var(--font-brand);margin:0}
+.highlight{display:inline-flex;align-items:center;gap:6px;padding:0 8px 0 12px;border-radius:12px;background:var(--brand-50);font:700 32px/1.2 var(--font-brand)}
+.beta{font:700 14px/21px var(--font);color:var(--primary-700);background:#eae9ec;border-radius:6px;padding:4px 8px}
+.lead{margin:0;font-size:18px;line-height:27px;color:var(--text-700)}
+.actions{display:flex;flex-direction:column;gap:12px;align-items:center;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.link{font-size:14px;line-height:21px;color:var(--text-700);text-decoration:underline;text-underline-offset:3px;padding:4px 8px}
+
+/* Chat */
+.chat{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:24px;padding:16px 0;scrollbar-width:none}
+.chat::-webkit-scrollbar{display:none}
+.chat-progress{padding:0 16px;transition:opacity .3s,height .3s .1s,margin .3s .1s}
+.chat-progress .topnav{height:21px}
+.chat-progress.gone{opacity:0;height:0;margin-top:-24px;overflow:hidden}
+.user{display:flex;justify-content:flex-end;padding:0 16px;animation:rise .35s var(--ease-out) both}
+.bubble{max-width:329px;background:var(--surface-muted);border-radius:16px 16px 4px 16px;padding:10px 16px;font-size:16px;line-height:28px}
+.badge{display:inline-block;line-height:24px;padding:0 4px;border-radius:4px;background:var(--brand-50);color:var(--primary-600);font-weight:700}
+.ai{display:flex;flex-direction:column;gap:12px;padding:0 16px;animation:rise .35s var(--ease-out) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.think-row{display:flex;align-items:center;gap:8px;font-size:14px;line-height:21px;color:var(--text-500);align-self:flex-start}
+.think-row.toggle{cursor:pointer}
+.think-row .chev{transition:transform .2s var(--ease-out)}
+.think-row[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.avatar{width:24px;height:24px;display:grid;place-items:center}
+.avatar svg{width:24px;height:24px}
+.avatar.busy svg{animation:spin 1.6s var(--ease-out) infinite}
+@keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(45deg) scale(.9)}100%{transform:rotate(90deg) scale(1)}}
+.thinking-label.busy{background:linear-gradient(90deg,var(--text-500) 0%,var(--text-500) 40%,var(--text-900) 50%,var(--text-500) 60%,var(--text-500) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.8s linear infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-150% 0}}
+.steps{display:flex;flex-direction:column;gap:4px;padding-left:32px;font-size:14px;line-height:21px;color:var(--text-500);margin:0;list-style:none}
+.steps li{display:flex;gap:8px;align-items:center;animation:rise .3s var(--ease-out) both}
+.steps[hidden]{display:none}
+.answer{margin:0;font-size:16px;line-height:24px}
+.answer b{font-weight:700}
+.retry{color:var(--primary-700);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.examples{margin:0 16px;border-radius:16px;background:#fff;box-shadow:var(--ring);overflow:hidden;animation:rise .35s var(--ease-out) .1s both}
+.ex{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px 12px 12px;text-align:left;font-size:16px;line-height:24px;transition:background-color .15s}
+.ex+.ex{border-top:1px solid var(--border-50)}
+.ex:hover{background:var(--surface-muted)}
+.ex span{flex:1}
+.composer{flex:none;padding:8px 16px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.box{display:flex;flex-direction:column;justify-content:space-between;min-height:128px;padding:12px 16px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--border-50);transition:box-shadow .15s}
+.box:focus-within{box-shadow:inset 0 0 0 1.5px var(--primary-600)}
+.box textarea{border:0;outline:0;resize:none;background:transparent;font-size:16px;line-height:24px;padding:4px 0;height:72px;caret-color:var(--primary-600)}
+.box textarea::placeholder{color:var(--text-300)}
+.send{align-self:flex-end;width:36px;height:36px;border-radius:999px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--border-50);color:var(--text-300);transition:background-color .15s,color .15s,box-shadow .15s}
+.send.ready{background:var(--primary-500);color:#fff;box-shadow:none}
+.disclaimer{margin:0;text-align:center;font-size:12px;line-height:18px;color:var(--text-500)}
+.disclaimer a{color:inherit}
+
+/* Info-Sheet */
+.scrim{position:absolute;inset:0;background:rgba(17,16,25,.4);z-index:20;animation:fade .2s ease-out both}
+.scrim.out{animation:fadeOut .15s ease-out both}
+@keyframes fade{from{opacity:0}}
+@keyframes fadeOut{to{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:24px 24px 0 0;padding:10px 20px max(32px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;animation:sheetIn .3s var(--ease-out) both}
+.sheet.out{animation:sheetOut .2s ease-in both}
+@keyframes sheetIn{from{transform:translateY(100%)}}
+@keyframes sheetOut{to{transform:translateY(100%)}}
+.handle{width:36px;height:5px;border-radius:3px;background:var(--border-100);margin:0 auto}
+.sheet-top{display:flex;gap:12px;align-items:flex-start}
+.sheet-top>div{flex:1;display:flex;flex-direction:column;gap:6px}
+.sheet h2{margin:0;font:700 20px/1.3 var(--font-brand)}
+.sheet p{margin:0;font-size:16px;line-height:24px;color:var(--text-700)}
+.close{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #c1bbec;color:var(--text-700);flex:none}
+.sheet .btn{height:56px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <header class="header">
+      <button id="home" aria-label="HeyStudium, Prototyp neu starten">
+        <svg class="logo" width="169" height="32" viewBox="0 0 169 32" fill="#8578E6" aria-hidden="true"><path d="M128.967 9.00749C128.967 10.162 127.896 10.9643 126.369 10.9643C124.822 10.9643 123.711 10.162 123.711 9.00749C123.711 7.89213 124.822 7.08985 126.369 7.08985C127.896 7.08985 128.967 7.89213 128.967 9.00749Z"/><path d="M128.769 12.0122V22.3527H123.909V12.0122C123.909 12.0122 125.327 12.0122 126.315 12.0122C127.304 12.0122 128.769 12.0122 128.769 12.0122Z"/><path d="M86.0325 10.9056V8.20521L81.1729 8.90965V10.9056H77.9397V14.3299H81.1729V22.3527H86.0325V14.3299H89.5434V10.9056H86.0325Z"/><path d="M77.2193 18.0674C77.2193 20.9243 74.4225 22.7636 70.2372 22.7636C67.4801 22.7636 65.1594 22.0396 63.5527 21.0612V17.5195C65.2387 18.5566 67.4206 19.2806 69.6818 19.2806C71.2488 19.2806 72.0026 19.0066 72.0026 18.4C72.0026 17.8717 71.586 17.5782 70.1976 17.3434L68.214 16.9911C64.8817 16.4041 63.4535 14.9757 63.4535 12.6862C63.4535 10.0837 65.7544 8.24434 70.5546 8.24434C73.4902 8.24434 75.3548 8.98792 76.3862 9.61409V13.0189C75.3944 12.471 73.5101 11.8252 71.1893 11.8252C69.3446 11.8252 68.6306 12.1383 68.6306 12.6471C68.6306 13.0972 68.9876 13.2928 70.2571 13.4689L72.4786 13.8212C75.6919 14.3495 77.2193 15.5823 77.2193 18.0674Z"/><path d="M100.449 16.5411C100.449 18.2826 99.6556 19.1828 98.1282 19.1828C96.6406 19.1828 95.9662 18.3805 95.9662 16.6389V10.9056H91.1065V17.813C91.1065 20.983 92.7529 22.7637 95.867 22.7637C98.0687 22.7637 99.6754 21.8048 100.449 19.985V22.3527H105.309V10.9056H100.449V16.5411Z"/><path fill-rule="evenodd" d="M112.612 10.3968C114.933 10.3968 116.48 11.3752 117.273 13.3711V8.26392H122.133V22.3527H117.273V19.7894C116.46 21.7266 114.754 22.7441 112.295 22.7441C108.943 22.7441 106.86 20.1416 106.86 16.6585C106.8 13.0189 109.2 10.3968 112.612 10.3968ZM111.898 16.5607C111.898 18.0478 112.949 19.0849 114.576 19.0849C116.242 19.0849 117.293 18.0087 117.293 16.5215C117.293 15.0735 116.282 14.056 114.596 14.056C112.949 14.056 111.898 15.0735 111.898 16.5607Z"/><path d="M137.565 19.1827C139.092 19.1827 139.885 18.2826 139.885 16.5411V10.9056H144.745V22.3527H139.885V19.985C139.112 21.8048 137.505 22.7636 135.303 22.7636C132.189 22.7636 130.543 20.983 130.543 17.813V10.9056H135.403V16.6389C135.403 18.3804 136.077 19.1827 137.565 19.1827Z"/><path d="M159.57 13.5276C160.245 11.3752 161.673 10.3968 163.855 10.3968C166.731 10.3968 168.258 12.2362 168.258 15.6018V22.3527H163.398V16.6976C163.398 15.1909 162.863 14.2908 161.673 14.2908C160.423 14.2908 159.808 15.2496 159.808 16.6976V22.3527H154.968V16.5215C154.968 15.1713 154.433 14.2908 153.263 14.2908C152.033 14.2908 151.378 15.3279 151.378 16.9129L151.358 16.8933V22.3527H146.518V10.9056H151.319V13.5864C151.993 11.3752 153.382 10.3968 155.524 10.3968C157.646 10.3968 159.054 11.5122 159.57 13.5276Z"/><path d="M33.8759 15.3861C33.6793 14.3859 32.8338 13.8172 31.4377 13.8172C30.022 13.8172 29.1175 14.4447 28.8422 15.3861H33.8759Z"/><path fill-rule="evenodd" d="M0.181307 14.7452C0.485106 7.81109 0.637007 4.34404 2.77871 2.18632C2.96044 2.00323 3.15108 1.82914 3.34994 1.66469C5.69356 -0.273441 9.17263 -0.122068 16.1308 0.180681L43.2444 1.3604C50.2025 1.66315 53.6816 1.81453 55.8468 3.94883C56.0305 4.12994 56.2052 4.31992 56.3702 4.5181C58.3151 6.85362 58.1632 10.3207 57.8594 17.2548C57.7638 19.4373 57.6832 21.2763 57.5509 22.8391C58.6945 23.6807 60.0623 24.2346 61.2001 24.4157C61.419 24.4506 61.4887 24.7454 61.2898 24.8429C60.4906 25.2349 59.0179 25.8505 57.0761 26.1993C56.7202 27.749 56.1699 28.899 55.262 29.8137C55.0802 29.9968 54.8896 30.1709 54.6907 30.3353C52.3471 32.2734 48.868 32.1221 41.9099 31.8193L14.7963 30.6396C7.83816 30.3368 4.35909 30.1855 2.1939 28.0512C2.01017 27.8701 1.83548 27.6801 1.67045 27.4819C-0.274389 25.1464 -0.122491 21.6793 0.181307 14.7452ZM17.6214 13.6014H12.0567V8.63986H7.141V22.3676H12.0567V17.1118H17.6214V22.3676H22.5371V8.63986H17.6214V13.6014ZM31.2018 10.3852C35.6259 10.3852 37.7495 12.6797 37.7495 16.1705V17.4844H28.9602C29.5304 18.5238 30.9068 19.1318 33.0697 19.1318C34.8001 19.1318 36.1175 18.7003 37.3563 17.9551V21.3478C36.0978 22.1715 34.0529 22.7598 31.831 22.7598C26.9939 22.7598 24.0838 20.1712 24.0838 16.4647C24.0838 12.9739 26.7186 10.3852 31.2018 10.3852ZM45.256 17.0726L42.6605 10.8951H37.5285L42.5622 21.3282L39.9864 26.0937H45.4133L53.1212 10.8951H48.0285L45.256 17.0726Z"/></svg>
+      </button>
+      <div class="header-actions">
+        <svg class="ki-btn" id="ki" hidden width="55" height="32" viewBox="0 0 55 32" fill="none" aria-label="KI-Assistent" role="img"><path d="M8 .75h39A7.25 7.25 0 0 1 54.25 8v16A7.25 7.25 0 0 1 47 31.25H8A7.25 7.25 0 0 1 .75 24V8A7.25 7.25 0 0 1 8 .75Z" fill="url(#kig)" stroke="#C1BBEC" stroke-width="1.5"/><path d="M16.64 12.97c.22-.56.32-.84.48-.92a.5.5 0 0 1 .43 0c.15.08.26.36.47.92l.55 1.43c.17.45.26.68.4.87.12.17.27.31.43.43.19.14.42.22.87.4l1.43.55c.56.21.83.32.92.47a.5.5 0 0 1 0 .43c-.09.16-.36.26-.92.48l-1.43.55c-.45.17-.68.26-.87.4a1.8 1.8 0 0 0-.43.43c-.14.19-.23.42-.4.87l-.55 1.43c-.21.56-.32.83-.47.92a.5.5 0 0 1-.43 0c-.16-.09-.26-.36-.48-.92l-.55-1.43c-.17-.45-.26-.68-.4-.87a1.8 1.8 0 0 0-.43-.43c-.19-.14-.42-.23-.87-.4l-1.43-.55c-.56-.22-.83-.32-.92-.48a.5.5 0 0 1 0-.43c.09-.15.36-.26.92-.47l1.43-.55c.45-.18.68-.26.87-.4.16-.12.31-.26.43-.43.14-.19.22-.42.4-.87l.55-1.43ZM11.65 9.82c.11-.28.17-.42.24-.46a.25.25 0 0 1 .22 0c.07.04.13.18.23.46l.28.71c.09.23.13.34.2.43.06.09.13.16.22.22.09.07.2.11.43.2l.72.27c.27.11.41.16.45.24a.25.25 0 0 1 0 .21c-.04.08-.18.13-.45.24l-.72.27c-.22.09-.34.13-.43.2a.9.9 0 0 0-.22.22c-.07.09-.11.21-.2.43l-.28.72c-.1.27-.16.41-.23.45a.25.25 0 0 1-.22 0c-.07-.04-.13-.18-.24-.45l-.27-.72c-.09-.22-.13-.34-.2-.43a.9.9 0 0 0-.22-.22c-.09-.07-.2-.11-.43-.2l-.71-.27c-.28-.11-.42-.16-.46-.24a.25.25 0 0 1 0-.21c.04-.08.18-.13.46-.24l.71-.27c.23-.09.34-.13.43-.2a.9.9 0 0 0 .22-.22c.07-.09.11-.2.2-.43l.27-.71ZM28.97 21.5V11.22h2.27v4.32l3.37-4.32h2.53l-3.46 4.19 3.73 6.09h-2.66l-2.56-4.3-.95 1.14v3.16h-2.27Zm9.04 0v-1.44h1.04v-7.4h-1.02v-1.44h4.32v1.44H41.3v7.4h1.05v1.44h-4.34Z" fill="#3B394E"/><defs><linearGradient id="kig" x1="27.5" y1="0" x2="27.5" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#F9F8FF"/><stop offset="1" stop-color="#E9E6FF"/></linearGradient></defs></svg>
+        <button class="menu-btn" aria-label="Menü"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg></button>
+      </div>
+    </header>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+<p class="hint-out">Prototyp „KI-Onboarding mobil“ nach dem finalen Figma-Flow (18.12.). <button id="restart">Neu starten</button></p>
+
+<script>
+/* ---------- Icons ---------- */
+const I = {
+  back:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111019" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.33 8H2.67M6.67 4l-4 4 4 4"/></svg>',
+  info:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.33V10m0-3.33h.01M18.33 10a8.33 8.33 0 1 1-16.66 0 8.33 8.33 0 0 1 16.66 0Z"/></svg>',
+  mark:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#6557D1"/><path d="M14 7l-5.5 5.5L6 10" stroke="#fff" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pen:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6e6981" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5l3 3-8 8h-3v-3zM9 4l3 3"/></svg>',
+  arrow:'<svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.67 8h10.66M9.33 4l4 4-4 4"/></svg>',
+  arrowSmall:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6557d1" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.67 8h10.66M9.33 4l4 4-4 4"/></svg>',
+  up:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13.33V2.67M4 6.67l4-4 4 4"/></svg>',
+  chev:'<svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6e6981" stroke-width="1.33" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12l4-4-4-4"/></svg>',
+  check:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6557d1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>',
+  close:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  star:(s)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 10c4.75 11 11 17.25 22 22-11 4.75-17.25 11-22 22-4.75-11-11-17.25-22-22 11-4.75 17.25-11 22-22Z" fill="#776ADD" stroke="#776ADD" stroke-width="7.8" stroke-linejoin="round"/></svg>`
+};
+
+/* ---------- Inhalte aus Figma „Mobile / Flow final 18.12.“ ---------- */
+const Q = [
+  {id:'entry', q:'Mit welchem Abschluss bewirbst du dich auf dein Studium?', required:true,
+   info:['Welcher Abschluss ist gemeint?','Gemeint ist der Abschluss, mit dem du dich bewirbst – deine Hochschulzugangsberechtigung. Hast du mehrere, wähl den höchsten. Bei ausländischen Abschlüssen prüft die Hochschule die Anerkennung.'],
+   options:[
+     ['Abitur / Allgemeine Hochschulreife','dem Abitur','Abitur'],
+     ['Fachgebundene Hochschulreife','der fachgebundenen Hochschulreife','fachgebundene Hochschulreife'],
+     ['Fachabitur / Fachhochschulreife','dem Fachabitur','Fachabitur'],
+     ['Berufsausbildung mit Studiengangsberechtigung','einer Berufsausbildung','Berufsausbildung'],
+     ['Ausländischer Abschluss (z. B. Matura)','einem ausländischen Abschluss','ausländischer Abschluss'],
+     ['Hochschulabschluss (z. B. Bachelor)','einem Hochschulabschluss','Hochschulabschluss'],
+     ['Sonstiger Abschluss',null,null,{q:'Welchen Abschluss hast du?',ph:'z. B. Meisterbrief'}]
+   ]},
+  {id:'target', q:'Welchen Abschluss strebst du an?', hint:'Mehrere Antworten möglich.', multi:true, required:true,
+   info:['Welcher Abschluss passt?','Der Bachelor ist der erste Hochschulabschluss, der Master baut darauf auf. Staatsexamen gibt es zum Beispiel in Medizin, Jura und Lehramt. Du kannst mehrere wählen.'],
+   options:[['Bachelor'],['Diplom'],['Staatsexamen'],['Magister'],['Master'],['Promotion / Doktorgrad','Promotion'],['Sonstiger Abschluss','ein anderer Abschluss'],['Ich bin mir noch nicht sicher',null,null,null,true]]},
+  {id:'orientation', q:'Wo stehst du im Studienorientierungsprozess?', required:true,
+   info:['Warum fragen wir das?','So wissen wir, wie konkret wir werden können: Mit einer Idee zeigen wir dir passende Studiengänge, ohne Idee helfen wir dir erst beim Sortieren.'],
+   options:[
+     ['Ich habe schon eine konkrete Idee',null,null,{q:'Beschreibe deine Ideen kurz.',ph:'z. B. was mit Medien oder Menschen'}],
+     ['Ich habe grobe Ideen, aber bin unsicher',null,null,{q:'Welche Ideen hast du schon?',ph:'z. B. Technik oder Sprachen'}],
+     ['Ich bin noch ganz am Anfang','noch ganz am Anfang','ganz am Anfang']
+   ]},
+  {id:'start', q:'Wann möchtest du mit dem Studium starten?', hint:'Optional. Du kannst auch einfach weitergehen.',
+   info:['Warum fragen wir das?','Bewerbungsfristen hängen vom Studienstart ab. So zeigen wir dir, was jetzt wichtig ist.'],
+   options:[['So bald wie möglich (nächstes Semester)','so bald wie möglich','nächstes Semester'],['In etwa einem Jahr','in etwa einem Jahr','in einem Jahr'],['In 2–3 Jahren','in 2–3 Jahren','in 2–3 Jahren'],['Ich bin noch völlig offen','noch offen','offen']]},
+  {id:'fees', q:'Spielen Studiengebühren eine Rolle für dich?', hint:'Optional. Du kannst auch einfach weitergehen.', last:true,
+   info:['Was kostet ein Studium?','Staatliche Hochschulen verlangen meist nur einen Semesterbeitrag von etwa 150 bis 400 Euro. Private Hochschulen kosten oft mehrere Hundert Euro im Monat.'],
+   options:[['Lieber gebührenfrei / staatliche Hochschule','gebührenfrei','lieber gebührenfrei'],['Moderate Gebühren sind okay','moderate Gebühren','moderate Gebühren okay'],['Kosten sind kein Kriterium','kein Kriterium','kein Kriterium'],['Ich brauche erst mal einen Überblick, was was kostet','einen Kostenüberblick','Überblick gewünscht']]}
+];
+const MAX = 200;
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+
+/* ---------- Zustand ---------- */
+let S;
+function reset(){ S = {step:'welcome', sel:Q.map(()=>[]), text:{}, shownSeg:0}; }
+reset();
+const view = document.getElementById('view');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Bildschirmwechsel ---------- */
+let backwards = false;
+function show(html, opts={}){
+  const old = view.querySelector('.screen:not(.leave)');
+  const el = document.createElement('section');
+  el.className = 'screen enter' + (backwards ? ' back' : '') + (opts.cls ? ' '+opts.cls : '');
+  el.innerHTML = html;
+  view.appendChild(el);
+  if (old){ old.classList.add('leave'); setTimeout(()=>old.remove(), 160); }
+  el.addEventListener('animationend', e => { if (e.target === el) el.classList.remove('enter','back'); }, {once:true});
+  backwards = false;
+  return el;
+}
+function go(step, back){ backwards = !!back; S.step = step; render(); }
+
+function render(){
+  const st = S.step;
+  document.getElementById('ki').toggleAttribute('hidden', !(st === 'chat' || st === 'direct'));
+  setGlow(st === 'chat' || st === 'direct' ? 1 : 0);
+  if (st === 'welcome') return renderWelcome();
+  if (st === 'chat') return renderChat(false);
+  if (st === 'direct') return renderChat(true);
+  const m = /^q(\d)(f?)$/.exec(st);
+  if (m) return m[2] ? renderFree(+m[1]) : renderQuestion(+m[1]);
+}
+
+/* Fortschritt: beantwortete Fragen voll, aktuelle halb */
+function progressHTML(i, withBack=true){
+  const segs = Q.map((_,k)=>`<div class="seg"><i data-w="${k < i ? 100 : k === i ? 50 : 0}" style="width:${segPrev(k)}%"></i></div>`).join('');
+  return `<nav class="topnav">${withBack ? `<button class="back" data-act="back" aria-label="Zurück">${I.back}</button>` : ''}<div class="segs" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${i}" aria-label="Frage ${i+1} von 5">${segs}</div></nav>`;
+}
+let lastSegs = [0,0,0,0,0];
+function segPrev(k){ return lastSegs[k]; }
+function animateSegs(el){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    el.querySelectorAll('.seg i').forEach((b,k)=>{ b.style.width = b.dataset.w + '%'; lastSegs[k] = +b.dataset.w; });
+  }));
+}
+
+/* ---------- 00 Willkommen ---------- */
+function renderWelcome(){
+  lastSegs = [0,0,0,0,0];
+  const el = show(`
+    <div class="content welcome-c" style="padding:24px 16px 0;justify-content:space-between">
+      <div class="column" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
+        <div class="hero-star">${I.star(64)}</div>
+        <h1 class="title" style="margin:0"><span class="brand">HeyStudium</span><span class="highlight">KI‑Assistent <span class="beta">Beta</span></span></h1>
+        <p class="lead">Du erzählst, was dich interessiert.<br>Wir zeigen dir, was dazu passt.</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" data-act="start">Los geht’s ${I.arrow}</button>
+        <button class="link" data-act="direct">Lieber direkt zum Chat</button>
+      </div>
+    </div>`);
+  el.querySelector('[data-act=start]').onclick = () => go('q0');
+  el.querySelector('[data-act=direct]').onclick = () => go('direct');
+}
+
+/* ---------- 01–05 Fragen ---------- */
+function questionHead(q, i){
+  const words = q.q.split(' '); const last = words.pop();
+  return `<div class="question">
+      <h1 class="qtext" id="qt${i}">${esc(words.join(' '))} <span class="nowrap">${esc(last)}&nbsp;<button class="info" data-act="info" aria-label="Erklärung zur Frage" aria-haspopup="dialog">${I.info}</button></span></h1>
+      ${q.hint ? `<p class="qhint">${esc(q.hint)}</p>` : ''}
+    </div>`;
+}
+function optionHTML(o, k, pressed, showPen){
+  return `<button class="opt" data-k="${k}" aria-pressed="${pressed}"><span class="lbl">${esc(o[0])}</span><span class="ic">${showPen ? `<span>${I.pen}</span>` : ''}<span class="mark">${I.mark}</span></span></button>`;
+}
+function navButton(q, i){
+  const n = S.sel[i].length;
+  if (!n){
+    if (q.required) return `<button class="btn" disabled>${q.multi ? 'Wähle mindestens eine Antwort' : 'Wähle eine Antwort'}</button>`;
+    return `<button class="btn btn-secondary" data-act="next">${q.last ? 'Ohne Angabe abschließen' : 'Ohne Angabe weiter'}</button>`;
+  }
+  return `<button class="btn btn-primary" data-act="next">${q.last ? 'Fertig' : 'Weiter'}${q.multi ? ` <span class="count">${n}</span>` : ''} ${I.arrow}</button>`;
+}
+function renderQuestion(i){
+  const q = Q[i];
+  const el = show(`
+    <div class="content">
+      ${progressHTML(i)}
+      <div class="body">
+        ${questionHead(q, i)}
+        <div class="options" role="group" aria-labelledby="qt${i}">
+          ${q.options.map((o,k)=>optionHTML(o, k, S.sel[i].includes(k), !!o[3])).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="navigation">${navButton(q, i)}</div>`);
+  animateSegs(el);
+  const nav = el.querySelector('.navigation');
+  const bindNav = () => { const b = nav.querySelector('[data-act=next]'); if (b) b.onclick = () => next(i); };
+  el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const k = +b.dataset.k, cur = S.sel[i];
+    if (q.multi){
+      const excl = q.options[k][4];
+      if (cur.includes(k)) S.sel[i] = cur.filter(x=>x!==k);
+      else S.sel[i] = excl ? [k] : cur.filter(x=>!q.options[x][4]).concat(k);
+    } else S.sel[i] = cur.includes(k) ? [] : [k];
+    el.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', S.sel[i].includes(+o.dataset.k)));
+    nav.innerHTML = navButton(q, i); bindNav();
+  });
+  bindNav();
+  el.querySelector('[data-act=back]').onclick = () => i === 0 ? go('welcome', true) : go(prevStep(i), true);
+  el.querySelector('[data-act=info]').onclick = e => openInfo(q, e.currentTarget);
+}
+function prevStep(i){
+  const p = Q[i-1], k = S.sel[i-1][0];
+  return (k !== undefined && p.options[k][3]) ? `q${i-1}f` : `q${i-1}`;
+}
+function next(i){
+  const k = S.sel[i][0];
+  if (!Q[i].multi && k !== undefined && Q[i].options[k][3]) return go(`q${i}f`);
+  if (i < Q.length - 1) return go(`q${i+1}`);
+  go('chat');
+}
+
+/* ---------- 01b / 03b Freitext ---------- */
+function renderFree(i){
+  const q = Q[i], k = S.sel[i][0], o = q.options[k], f = o[3];
+  const val = S.text[i] || '';
+  const el = show(`
+    <div class="content">
+      ${progressHTML(i)}
+      <div class="body">
+        ${optionHTML(o, k, true, false).replace('class="opt"','class="opt" data-act="change" aria-label="'+esc(o[0])+', Antwort ändern"')}
+        <div class="question"><h1 class="qtext" id="ft${i}">${esc(f.q)}</h1></div>
+        <div class="field" id="field">
+          <textarea id="ta" rows="1" enterkeyhint="next" aria-labelledby="ft${i}" aria-describedby="hlp" placeholder="${esc(f.ph)}" autocomplete="off">${esc(val)}</textarea>
+          <div class="line"><span class="track"></span><span class="active"></span></div>
+          <div class="helper" id="hlp" aria-live="polite"><span class="ht">Höchstens ${MAX} Zeichen</span><span class="ct">${val.length} / ${MAX}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="navigation"><button class="btn btn-primary" data-act="next">${'Weiter'} ${I.arrow}</button></div>`);
+  animateSegs(el);
+  const ta = el.querySelector('#ta'), field = el.querySelector('#field'), nav = el.querySelector('.navigation'), btn = nav.querySelector('button');
+  const ht = el.querySelector('.ht'), ct = el.querySelector('.ct');
+  const valid = () => ta.value.trim().length > 0 && ta.value.length <= MAX;
+  const update = () => {
+    S.text[i] = ta.value;
+    ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
+    const err = ta.value.length > MAX;
+    field.classList.toggle('error', err);
+    ht.textContent = err ? `Bitte kürzer: höchstens ${MAX} Zeichen` : `Höchstens ${MAX} Zeichen`;
+    ct.textContent = `${ta.value.length} / ${MAX}`;
+    btn.disabled = !valid();
+    btn.className = valid() ? 'btn btn-primary' : 'btn';
+    btn.innerHTML = valid() ? `Weiter ${I.arrow}` : (err ? 'Bitte kürzer fassen' : 'Gib eine Antwort ein');
+  };
+  ta.addEventListener('input', update);
+  ta.addEventListener('focus', () => { field.classList.add('focus'); field.classList.remove('blur-out'); if (TOUCH) nav.hidden = true; });
+  ta.addEventListener('blur', () => { field.classList.remove('focus'); field.classList.add('blur-out'); nav.hidden = false; });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); if (valid()) next2(); } });
+  const next2 = () => { ta.blur(); i < Q.length - 1 ? go(`q${i+1}`) : go('chat'); };
+  btn.onclick = next2;
+  el.querySelector('[data-act=change]').onclick = () => go(`q${i}`, true);
+  el.querySelector('[data-act=back]').onclick = () => go(`q${i}`, true);
+  update();
+  ta.focus({preventScroll:true});
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+
+/* ---------- Info-Sheet ---------- */
+function openInfo(q, opener){
+  const phone = document.getElementById('phone');
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const sh = document.createElement('div'); sh.className = 'sheet';
+  sh.setAttribute('role','dialog'); sh.setAttribute('aria-modal','true'); sh.setAttribute('aria-labelledby','sheet-t');
+  sh.innerHTML = `<div class="handle" aria-hidden="true"></div>
+    <div class="sheet-top"><div><h2 id="sheet-t">${esc(q.info[0])}</h2><p>${esc(q.info[1])}</p></div>
+    <button class="close" aria-label="Schließen">${I.close}</button></div>
+    <button class="btn btn-primary">Verstanden</button>`;
+  phone.append(scrim, sh);
+  const close = () => {
+    scrim.classList.add('out'); sh.classList.add('out');
+    setTimeout(()=>{ scrim.remove(); sh.remove(); }, 200);
+    document.removeEventListener('keydown', onKey); opener && opener.focus();
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  scrim.onclick = close; sh.querySelector('.close').onclick = close; sh.querySelector('.btn').onclick = close;
+  sh.querySelector('.btn').focus();
+}
+
+/* ---------- 06 Chat ---------- */
+function answers(){
+  // [Satzteil-Funktion, Kurzform für die Denk-Schritte]
+  const out = [];
+  const pick = i => S.sel[i].map(k => Q[i].options[k]);
+  const e = pick(0)[0];
+  if (e) out.push({clause:['Ich bewerbe mich mit ', e[3] ? (S.text[0]||'').trim() : e[1]], step:'Abschluss: ' + (e[3] ? (S.text[0]||'').trim() : e[2])});
+  const t = pick(1);
+  if (t.length){
+    if (t[0][4]) out.push({clause:['beim Abschluss bin ich ', 'noch unsicher'], step:'Ziel: noch offen'});
+    else {
+      const names = t.map(o => o[1] || o[0]);
+      const parts = ['infrage kommt '];
+      names.forEach((n, j) => { if (j) parts.push(j === names.length - 1 ? ' oder ' : ', '); parts.push({b:n}); });
+      out.push({clause:parts, raw:true, step:'Ziel: ' + names.join(', ')});
+    }
+  }
+  const o = pick(2)[0];
+  if (o) out.push(o[3] ? {clause:['ich denke an ', (S.text[2]||'').trim()], step:'Orientierung: ' + (S.text[2]||'').trim()}
+                      : {clause:[o[1] === 'grobe Ideen' ? 'ich habe ' : 'ich stehe ', o[1]], step:'Orientierung: ' + o[2]});
+  const s = pick(3)[0];
+  if (s) out.push({clause: s[1] === 'noch offen' ? ['beim Start bin ich ', 'noch offen'] : ['starten möchte ich ', s[1]], step:'Start: ' + s[2]});
+  const f = pick(4)[0];
+  if (f) out.push({clause: f[1] === 'gebührenfrei' ? ['am liebsten ', 'gebührenfrei'] : f[1] === 'kein Kriterium' ? ['Kosten sind ', 'kein Kriterium'] : f[1] === 'moderate Gebühren' ? ['', 'moderate Gebühren', ' sind okay'] : ['ich brauche ', 'einen Kostenüberblick'], step:'Gebühren: ' + f[2]});
+  return out;
+}
+function sentenceHTML(list){
+  const bits = list.map((a, j) => {
+    let h;
+    if (a.raw) h = a.clause.map(p => typeof p === 'string' ? esc(p) : `<span class="badge">${esc(p.b)}</span>`).join('');
+    else h = esc(a.clause[0]) + `<span class="badge">${esc(a.clause[1])}</span>` + esc(a.clause[2] || '');
+    if (j > 0) h = (j === list.length - 1 ? ' und ' : ', ') + h;
+    return h;
+  });
+  return bits.join('') + '.';
+}
+const ERROR_DEMO = /fehler/.test(location.search + location.hash);
+let failedOnce = false;
+function chatShell(directStart){
+  return `<div class="chat" id="chat" aria-live="polite"></div>
+    <div class="composer">
+      <form class="box" id="form">
+        <textarea id="msg" rows="2" placeholder="Frag mich etwas …" aria-label="Nachricht an den KI-Assistenten"></textarea>
+        <button class="send" id="send" type="submit" aria-label="Senden">${I.up}</button>
+      </form>
+      <p class="disclaimer">Der KI-Assistent kann irren. Bitte kritisch prüfen und<br>keine sensiblen Daten teilen. <a href="#" onclick="return false">KI-Leitbild</a></p>
+    </div>`;
+}
+function renderChat(directStart){
+  const el = show(chatShell(directStart));
+  const chat = el.querySelector('#chat');
+  const form = el.querySelector('#form'), msg = el.querySelector('#msg'), send = el.querySelector('#send');
+  msg.addEventListener('input', () => send.classList.toggle('ready', msg.value.trim().length > 0));
+  msg.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); form.requestSubmit(); } });
+  form.onsubmit = e => { e.preventDefault(); const v = msg.value.trim(); if (!v) return; msg.value = ''; send.classList.remove('ready'); ask(chat, v); };
+  if (directStart){
+    chat.insertAdjacentHTML('beforeend', `<div class="ai"><p class="answer"><b>Hallo!</b> Ich bin der KI-Assistent von HeyStudium. Frag mich alles rund um dein Studium.</p></div>
+      <div class="examples">${['Welche Studiengänge passen zu Kreativen?','Was ist der Unterschied zwischen Uni und FH?','Kann ich ohne Abitur studieren?'].map(t=>`<button class="ex"><span>${esc(t)}</span>${I.arrowSmall}</button>`).join('')}</div>`);
+    chat.querySelectorAll('.ex').forEach(b => b.onclick = () => { chat.querySelector('.examples').remove(); ask(chat, b.textContent.trim()); });
+    return;
+  }
+  const list = answers();
+  chat.insertAdjacentHTML('beforeend', `
+    <div class="chat-progress" id="cp"><nav class="topnav"><div class="segs">${Q.map(()=>'<div class="seg"><i style="width:100%"></i></div>').join('')}</div><span class="done">Fertig</span></nav></div>
+    ${list.length ? `<div class="user"><div class="bubble">${sentenceHTML(list)}</div></div>` : ''}`);
+  think(chat, list);
+}
+function think(chat, list){
+  const ai = document.createElement('div'); ai.className = 'ai';
+  ai.innerHTML = `<div class="think-row"><span class="avatar busy">${I.star(24)}</span><span class="thinking-label busy">Stellt deine Studiengänge zusammen …</span></div><ul class="steps"></ul>`;
+  chat.appendChild(ai);
+  const steps = ai.querySelector('.steps'), label = ai.querySelector('.thinking-label'), row = ai.querySelector('.think-row'), av = ai.querySelector('.avatar');
+  const items = list.length ? list.map(a => a.step) : ['Ohne Angaben: allgemeiner Einstieg'];
+  items.forEach((t, j) => setTimeout(() => steps.insertAdjacentHTML('beforeend', `<li>${I.check}<span>${esc(t)}</span></li>`), 300 + j * 380));
+  setTimeout(() => {
+    if (ERROR_DEMO && !failedOnce){
+      failedOnce = true;
+      steps.remove(); av.classList.remove('busy'); label.classList.remove('busy');
+      label.innerHTML = 'Hat nicht geklappt.';
+      row.insertAdjacentHTML('beforeend', `<button class="retry">Nochmal versuchen</button>`);
+      row.querySelector('.retry').onclick = () => { ai.remove(); think(chat, list); };
+      return;
+    }
+    const cp = document.getElementById('cp'); cp && cp.classList.add('gone');
+    steps.hidden = true; label.textContent = 'Schreibt …';
+    const p = document.createElement('p'); p.className = 'answer'; ai.appendChild(p);
+    const full = 'Damit kann ich schon gut eingrenzen. Frag mich einfach los, zum Beispiel nach passenden Studiengängen.';
+    typeOut(p, '<b>Danke!</b> ', full, () => {
+      av.classList.remove('busy'); label.classList.remove('busy');
+      const n = list.length;
+      label.textContent = n ? `${n} ${n === 1 ? 'Antwort' : 'Antworten'} berücksichtigt` : 'Ohne Angaben gestartet';
+      row.classList.add('toggle'); row.setAttribute('role','button'); row.tabIndex = 0; row.setAttribute('aria-expanded','false');
+      row.insertAdjacentHTML('beforeend', I.chev);
+      const tog = () => { const o = row.getAttribute('aria-expanded') === 'true'; row.setAttribute('aria-expanded', !o); steps.hidden = o; };
+      row.onclick = tog; row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tog(); } };
+    });
+  }, 2400);
+}
+function typeOut(p, prefix, text, done){
+  const words = text.split(' '); let n = 0;
+  const step = () => { n++; p.innerHTML = prefix + esc(words.slice(0, n).join(' ')); if (n < words.length) setTimeout(step, 1200 / words.length); else done(); };
+  step();
+}
+function ask(chat, text){
+  chat.insertAdjacentHTML('beforeend', `<div class="user"><div class="bubble">${esc(text)}</div></div>`);
+  const ai = document.createElement('div'); ai.className = 'ai';
+  ai.innerHTML = `<div class="think-row"><span class="avatar busy">${I.star(24)}</span><span class="thinking-label busy">Denkt nach …</span></div>`;
+  chat.appendChild(ai); chat.scrollTop = chat.scrollHeight;
+  setTimeout(() => {
+    ai.querySelector('.avatar').classList.remove('busy');
+    const l = ai.querySelector('.thinking-label'); l.classList.remove('busy'); l.textContent = 'Fertig';
+    const p = document.createElement('p'); p.className = 'answer'; ai.appendChild(p);
+    typeOut(p, '', 'Im Prototyp endet der Chat hier. In der echten Version antworte ich an dieser Stelle auf deine Frage.', () => {});
+    chat.scrollTop = chat.scrollHeight;
+  }, 1400);
+}
+
+/* ---------- Hintergrund: Shader „KI Onboarding Glow“ (aus Figma, WGSL → GLSL) ---------- */
+let glowTarget = 0, glowFrom = 0, glowT0 = 0, glowNow = 0;
+function setGlow(v){ if (v === glowTarget) return; glowFrom = glowNow; glowTarget = v; glowT0 = performance.now(); }
+(function(){
+  const cv = document.getElementById('bg');
+  const gl = cv.getContext('webgl', {antialias:false, premultipliedAlpha:false});
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!gl){ cv.style.background = 'linear-gradient(#fff,#e7e3fa)'; return; }
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision highp float;
+uniform vec2 res;uniform float progress,t,amount,dock;
+float ease(float x){float c=clamp(x,0.,1.);return c*c*(3.-2.*c);}
+float glow(vec2 q,vec2 c,float r){return ease(1.-length(q-c)/max(r,1e-4));}
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+  vec2 uv=vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);
+  float aspect=res.x/res.y;float e=ease(progress);vec2 q=vec2(uv.x*aspect,uv.y);float tt=t;
+  float ampY=mix(1.,.4,e);
+  vec2 a0=vec2(0.,.42),b0=vec2(1.17,.17);
+  vec2 a1=vec2(.15,1.45-dock*1.6),b1=vec2(.95,1.5-dock*1.5);
+  vec2 ca=mix(a0,a1,e),cb=mix(b0,b1,e);
+  ca+=amount*vec2(sin(tt*.42)*.16+sin(tt*.17)*.06,(cos(tt*.33)*.09+sin(tt*.11)*.04)*ampY);
+  cb+=amount*vec2(cos(tt*.36)*.14+cos(tt*.13)*.05,(sin(tt*.29)*.08+cos(tt*.09)*.04)*ampY);
+  float ra=mix(.78,.42+dock*.4,e)*(1.+amount*sin(tt*.5)*.07);
+  float rb=mix(.49,.30+dock*.3,e)*(1.+amount*cos(tt*.45)*.08);
+  float fa=glow(q,vec2(ca.x*aspect,ca.y),ra);
+  float fb=glow(q,vec2(cb.x*aspect,cb.y),rb);
+  float bm=mix(uv.y,smoothstep(1.-dock*1.4,1.,uv.y),e);
+  vec3 col=mix(vec3(1.),vec3(.906,.89,.98),bm);
+  col=mix(col,vec3(.281,1.,.042),clamp(.26*fb,0.,1.));
+  col=mix(col,vec3(.671,.627,1.),clamp(.42*fa,0.,1.));
+  col+=(hash(gl_FragCoord.xy)-.5)*2./255.;
+  gl_FragColor=vec4(clamp(col,0.,1.),1.);
+}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(pr, n); const uRes = U('res'), uP = U('progress'), uT = U('t'), uA = U('amount'), uD = U('dock');
+  const size = () => { const r = Math.min(devicePixelRatio || 1, 1.5) * .6; cv.width = Math.max(1, cv.clientWidth * r | 0); cv.height = Math.max(1, cv.clientHeight * r | 0); gl.viewport(0, 0, cv.width, cv.height); };
+  new ResizeObserver(size).observe(cv); size();
+  const DUR = 1200;
+  function frame(now){
+    const k = Math.min(1, (now - glowT0) / DUR);
+    const eased = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
+    glowNow = glowFrom + (glowTarget - glowFrom) * eased;
+    gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uP, glowNow); gl.uniform1f(uT, reduce ? 0 : now / 1000);
+    gl.uniform1f(uA, reduce ? 0 : 1); gl.uniform1f(uD, .25);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ---------- Start ---------- */
+const restart = () => { reset(); failedOnce = false; lastSegs = [0,0,0,0,0]; document.querySelectorAll('.scrim,.sheet').forEach(n=>n.remove()); go('welcome', true); };
+document.getElementById('home').onclick = restart;
+document.getElementById('restart').onclick = restart;
+render();
+</script>
+</body>
+</html>
