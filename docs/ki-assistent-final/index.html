@@ -64,7 +64,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .topnav{display:flex;align-items:center;gap:12px;height:40px;flex:none}
 .back{width:24px;height:40px;display:grid;place-items:center;border-radius:999px;margin-left:-4px;width:32px}
 .segs{flex:1;display:flex;gap:4px}
-.seg{flex:1;height:4px;border-radius:2px;background:var(--brand-50);overflow:hidden}
+.seg{flex:1;height:4px;border-radius:2px;background:var(--brand-50);overflow:hidden;mix-blend-mode:multiply}
 .seg i{display:block;height:100%;width:0;background:var(--text-700);border-radius:2px;transition:width .4s var(--ease-out)}
 .topnav .done{font-size:14px;color:var(--text-500)}
 
@@ -118,13 +118,37 @@ button{cursor:pointer;background:none;border:0;padding:0}
 /* Willkommen */
 .welcome .content{padding:24px 16px 0;justify-content:space-between}
 .welcome .column{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
-.hero-star{width:64px;height:64px;margin-bottom:8px;animation:starIn .6s var(--ease-out) both,breathe 4s ease-in-out .6s infinite}
-@keyframes starIn{from{opacity:0;transform:scale(.6) rotate(-30deg)}}
-@keyframes breathe{50%{transform:scale(1.04) rotate(6deg)}}
+.hero-star{position:relative;width:64px;height:64px;margin-bottom:8px;cursor:pointer;animation:starIn .7s cubic-bezier(.34,1.56,.64,1) both}
+.hero-star .body{transform-origin:50% 85%;animation:starPlay 4.2s cubic-bezier(.45,0,.2,1) .9s infinite}
+.hero-star .rot{transform-origin:50% 50%;animation:starSpin 4.2s cubic-bezier(.45,0,.2,1) .9s infinite}
+.hero-star .spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--primary-600);opacity:0;animation:sparkPop 4.2s ease-out .9s infinite}
+.hero-star .s1{left:52px;top:4px}.hero-star .s2{left:2px;top:14px;width:4px;height:4px;animation-delay:1s}.hero-star .s3{left:56px;top:44px;width:4px;height:4px;animation-delay:1.06s}
+.hero-star.joy .body{animation:starJoy .9s cubic-bezier(.34,1.56,.64,1) 1}
+.hero-star.joy .rot{animation:starSpinJoy .9s cubic-bezier(.34,1.56,.64,1) 1}
+.hero-star.joy .spark{animation:sparkPop 1s ease-out 1}
+@keyframes starIn{0%{opacity:0;transform:scale(.3) rotate(-90deg)}60%{opacity:1}}
+/* Ausholen, Sprung mit Dehnung, Landung mit Stauchung, Nachfedern, Ruhe */
+@keyframes starPlay{
+  0%,46%{transform:translateY(0) scale(1,1)}
+  52%{transform:translateY(0) scale(1.1,.88)}
+  60%{transform:translateY(-16px) scale(.92,1.1)}
+  68%{transform:translateY(-20px) scale(1.02,.98)}
+  76%{transform:translateY(0) scale(1.12,.88)}
+  82%{transform:translateY(-3px) scale(.95,1.06)}
+  88%{transform:translateY(0) scale(1.03,.97)}
+  94%,100%{transform:translateY(0) scale(1,1)}}
+@keyframes starSpin{0%,54%{transform:rotate(0)}74%,100%{transform:rotate(90deg)}}
+@keyframes sparkPop{0%,58%{opacity:0;transform:scale(0)}64%{opacity:1;transform:scale(1.4) translate(2px,-2px)}80%{opacity:0;transform:scale(.4) translate(6px,-8px)}100%{opacity:0}}
+@keyframes starJoy{0%{transform:scale(1)}15%{transform:scale(1.2,.8)}40%{transform:translateY(-14px) scale(.9,1.12)}65%{transform:translateY(0) scale(1.1,.9)}82%{transform:scale(.97,1.03)}100%{transform:scale(1)}}
+@keyframes starSpinJoy{from{transform:rotate(0)}to{transform:rotate(180deg)}}
 .title{display:flex;flex-direction:column;align-items:center;gap:6px}
 .brand{font:700 32px/1.2 var(--font-brand);margin:0}
-.highlight{display:inline-flex;align-items:center;gap:6px;padding:0 8px 0 12px;border-radius:12px;background:var(--brand-50);font:700 32px/1.2 var(--font-brand)}
-.beta{font:700 14px/21px var(--font);color:var(--primary-700);background:#eae9ec;border-radius:6px;padding:4px 8px}
+.highlight{position:relative;isolation:auto;display:inline-flex;align-items:center;gap:6px;padding:0 8px 0 12px;border-radius:12px;font:700 32px/1.2 var(--font-brand)}
+.beta{position:relative;font:700 14px/21px var(--font);color:var(--primary-700);border-radius:6px;padding:4px 8px}
+/* Hinterlegungen multiplizieren, damit sie auf dem Verlauf mitfärben */
+.highlight::before,.beta::before{content:'';position:absolute;inset:0;border-radius:inherit;mix-blend-mode:multiply;z-index:-1}
+.highlight::before{background:var(--brand-50)}.beta::before{background:#eae9ec}
+.title{isolation:auto}
 .lead{margin:0;font-size:18px;line-height:27px;color:var(--text-700)}
 .actions{display:flex;flex-direction:column;gap:12px;align-items:center;padding-bottom:max(24px,env(safe-area-inset-bottom))}
 .link{font-size:14px;line-height:21px;color:var(--text-700);text-decoration:underline;text-underline-offset:3px;padding:4px 8px}
@@ -172,6 +196,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .disclaimer a{color:inherit}
 
 /* Info-Sheet */
+.phone.sheet-open .view *{animation-play-state:paused!important}
 .scrim{position:absolute;inset:0;background:rgba(17,16,25,.4);z-index:20;animation:fade .2s ease-out both}
 .scrim.out{animation:fadeOut .15s ease-out both}
 @keyframes fade{from{opacity:0}}
@@ -312,7 +337,7 @@ function renderWelcome(){
   const el = show(`
     <div class="content welcome-c" style="padding:24px 16px 0;justify-content:space-between">
       <div class="column" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
-        <div class="hero-star">${I.star(64)}</div>
+        <div class="hero-star" role="img" aria-label="KI-Stern"><div class="body"><div class="rot">${I.star(64)}</div></div><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span></div>
         <h1 class="title" style="margin:0"><span class="brand">HeyStudium</span><span class="highlight">KI‑Assistent <span class="beta">Beta</span></span></h1>
         <p class="lead">Du erzählst, was dich interessiert.<br>Wir zeigen dir, was dazu passt.</p>
       </div>
@@ -322,6 +347,9 @@ function renderWelcome(){
       </div>
     </div>`);
   el.querySelector('[data-act=start]').onclick = () => go('q0');
+  const star = el.querySelector('.hero-star');
+  star.onclick = () => { star.classList.remove('joy'); void star.offsetWidth; star.classList.add('joy'); };
+  star.addEventListener('animationend', e => { if (e.animationName === 'starJoy') star.classList.remove('joy'); });
   el.querySelector('[data-act=direct]').onclick = () => go('direct');
 }
 
@@ -441,16 +469,16 @@ function openInfo(q, opener){
     <div class="sheet-top"><div><h2 id="sheet-t">${esc(q.info[0])}</h2><p>${esc(q.info[1])}</p></div>
     <button class="close" aria-label="Schließen">${I.close}</button></div>
     <button class="btn btn-primary">Verstanden</button>`;
-  phone.append(scrim, sh);
+  phone.append(scrim, sh); phone.classList.add('sheet-open');
   const close = () => {
     scrim.classList.add('out'); sh.classList.add('out');
-    setTimeout(()=>{ scrim.remove(); sh.remove(); }, 200);
-    document.removeEventListener('keydown', onKey); opener && opener.focus();
+    phone.classList.remove('sheet-open'); setTimeout(()=>{ scrim.remove(); sh.remove(); }, 200);
+    document.removeEventListener('keydown', onKey); bgPaused = false; opener && opener.focus({preventScroll:true});
   };
   const onKey = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
   scrim.onclick = close; sh.querySelector('.close').onclick = close; sh.querySelector('.btn').onclick = close;
-  sh.querySelector('.btn').focus();
+  sh.querySelector('.btn').focus({preventScroll:true}); bgPaused = true;
 }
 
 /* ---------- 06 Chat ---------- */
@@ -571,6 +599,7 @@ function ask(chat, text){
 }
 
 /* ---------- Hintergrund: Shader „KI Onboarding Glow“ (aus Figma, WGSL → GLSL) ---------- */
+let bgPaused = false, bgTime = 0, bgLast = 0;
 let glowTarget = 0, glowFrom = 0, glowT0 = 0, glowNow = 0;
 function setGlow(v){ if (v === glowTarget) return; glowFrom = glowNow; glowTarget = v; glowT0 = performance.now(); }
 (function(){
@@ -617,7 +646,8 @@ void main(){
     const k = Math.min(1, (now - glowT0) / DUR);
     const eased = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
     glowNow = glowFrom + (glowTarget - glowFrom) * eased;
-    gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uP, glowNow); gl.uniform1f(uT, reduce ? 0 : now / 1000);
+    gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uP, glowNow); if (!bgPaused) bgTime += Math.min(now - (bgLast || now), 50); bgLast = now;
+    gl.uniform1f(uT, reduce ? 0 : bgTime / 1000);
     gl.uniform1f(uA, reduce ? 0 : 1); gl.uniform1f(uD, .25);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     requestAnimationFrame(frame);
