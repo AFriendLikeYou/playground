@@ -240,6 +240,11 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .disclaimer{margin:0;text-align:center;font-size:12px;line-height:18px;color:var(--text-500)}
 .disclaimer a{color:inherit}
 
+/* Freitext in der Liste klappt unter der Karte auf */
+.inline{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .38s var(--ease-smooth),opacity .25s;margin-top:-8px}
+.inline>div{overflow:hidden;padding:0 4px}
+.inline.open{grid-template-rows:1fr;opacity:1;margin-top:0}
+.inline .field{padding:4px 0 8px}
 /* Simulierte iOS-Tastatur (wie Figma-Komponente „Keyboard“) */
 .kb-wrap{flex:none;height:0;overflow:hidden;transition:height .38s var(--ease-smooth)}
 .kb-wrap.open{height:var(--kbh,316px)}
@@ -491,7 +496,8 @@ function renderQuestion(i, morphBack){
         </div>
       </div>
     </div>
-    <div class="navigation">${navButton(q, i)}</div>`, morphBack ? {fast:true} : {});
+    <div class="navigation">${navButton(q, i)}</div>
+    ${q.multi && q.options.some(o => o[3]) ? `<div class="kb-wrap" aria-hidden="true">${keyboardHTML(q.options.find(o => o[3])[3].sugg || [])}</div>` : ''}`, morphBack ? {fast:true} : {});
   animateSegs(el);
   if (morphBack && S.flipBack && S.flipBack.i === i){
     el.classList.remove('enter','rev'); el.classList.add('morph-back');
@@ -504,7 +510,7 @@ function renderQuestion(i, morphBack){
   const bindNav = () => { const b = nav.querySelector('[data-act=next]'); if (b) b.onclick = () => next(i); };
   el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     const k = +b.dataset.k, cur = S.sel[i];
-    if (q.options[k][3] && !(q.multi && cur.includes(k))){
+    if (!q.multi && q.options[k][3]){
       S.sel[i] = q.multi ? cur.filter(x=>!q.options[x][4]).concat(k) : [k]; b.setAttribute('aria-pressed','true');
       el.querySelectorAll('.opt').forEach(o => { if (o !== b) o.setAttribute('aria-pressed', S.sel[i].includes(+o.dataset.k)); });
       const from = b.getBoundingClientRect(); b.style.visibility = 'hidden';
@@ -521,18 +527,20 @@ function renderQuestion(i, morphBack){
     const before = nav.textContent.trim();
     nav.innerHTML = navButton(q, i); bindNav();
     const nb = nav.querySelector('.btn'); if (nb && nav.textContent.trim().replace(/\d/g,'') !== before.replace(/\d/g,'')) nb.classList.add('swap');
+    if (q.multi && q.options[k][3]) inlineField(el, b, i, S.sel[i].includes(k), true);
   });
   bindNav();
+  if (q.multi){ const fk = freeK(i); if (fk !== undefined) inlineField(el, el.querySelector(`.opt[data-k="${fk}"]`), i, true, false); }
   el.querySelector('[data-act=back]').onclick = () => i === 0 ? go('welcome', true) : go(prevStep(i), true);
   el.querySelector('[data-act=info]').onclick = e => openInfo(q, e.currentTarget);
 }
 const freeK = i => S.sel[i].find(k => Q[i].options[k][3]);
 function prevStep(i){
-  return freeK(i-1) !== undefined ? `q${i-1}f` : `q${i-1}`;
+  return (!Q[i-1].multi && freeK(i-1) !== undefined) ? `q${i-1}f` : `q${i-1}`;
 }
 function next(i){
   if (i === Q.length - 1){ const nb = document.querySelector('.screen:last-child .navigation .btn'); if (nb) burstFrom(nb, 22, {stars:true, dist:90, size:8, dur:1000, gravity:30}); haptic(20); }
-  if (freeK(i) !== undefined) return go(`q${i}f`);
+  if (!Q[i].multi && freeK(i) !== undefined) return go(`q${i}f`);
   if (i < Q.length - 1) return go(`q${i+1}`);
   go('chat');
 }
@@ -594,6 +602,42 @@ function renderFree(i, from){
   update();
   ta.focus({preventScroll:true});
   ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+
+/* ---------- Freitext direkt in der Liste (Mehrfachauswahl) ---------- */
+function inlineField(screen, card, i, on, focus){
+  let kbw = screen.querySelector('.kb-wrap');
+  let box = card.nextElementSibling && card.nextElementSibling.classList.contains('inline') ? card.nextElementSibling : null;
+  if (!on){
+    if (box){ const ta = box.querySelector('textarea'); ta.blur(); box.classList.remove('open'); setTimeout(() => box.remove(), 360); }
+    return;
+  }
+  if (box) return;
+  const f = Q[i].options[+card.dataset.k][3], val = S.text[i] || '';
+  box = document.createElement('div'); box.className = 'inline';
+  box.innerHTML = `<div><div class="field">
+      <textarea rows="1" enterkeyhint="done" ${TOUCH ? 'inputmode="none"' : ''} aria-label="${esc(f.q)}" placeholder="${esc(f.ph)}" autocomplete="off">${esc(val)}</textarea>
+      <div class="line"><span class="track"></span><span class="active"></span></div>
+      <div class="helper"><span class="ht">Höchstens ${MAX} Zeichen</span><span class="ct">${val.length} / ${MAX}</span></div>
+    </div></div>`;
+  card.after(box);
+  const ta = box.querySelector('textarea'), field = box.querySelector('.field');
+  const update = () => { S.text[i] = ta.value; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px';
+    const err = ta.value.length > MAX; field.classList.toggle('error', err);
+    box.querySelector('.ht').textContent = err ? `Bitte kürzer: höchstens ${MAX} Zeichen` : `Höchstens ${MAX} Zeichen`;
+    box.querySelector('.ct').textContent = `${ta.value.length} / ${MAX}`;
+    kbw && kbw.querySelector('.ret').classList.toggle('go', ta.value.trim().length > 0); };
+  ta.addEventListener('input', update);
+  const kbOpen = v => { if (!kbw) return; kbw.classList.toggle('open', v); screen.classList.toggle('kb-open', v);
+    if (v) setTimeout(() => box.scrollIntoView({block:'nearest', behavior:'smooth'}), 380); };
+  ta.addEventListener('focus', () => { field.classList.add('focus'); kbOpen(true); });
+  ta.addEventListener('blur', () => { field.classList.remove('focus'); kbOpen(false); });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); ta.blur(); } });
+  if (kbw && !kbw.dataset.bound){ kbw.dataset.bound = 1; }
+  if (kbw){ const fresh = kbw.cloneNode(true); kbw.replaceWith(fresh); kbw = fresh; bindKeyboard(kbw, ta, () => ta.blur()); }
+  screen.querySelector('.content').addEventListener('pointerdown', e => { if (!e.target.closest('textarea,.opt,.back,.inline')) setTimeout(() => ta.blur(), 0); });
+  update();
+  requestAnimationFrame(() => requestAnimationFrame(() => { box.classList.add('open'); if (focus) ta.focus({preventScroll:true}); }));
 }
 
 /* ---------- Simulierte Tastatur ---------- */
